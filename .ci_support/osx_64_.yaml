@@ -19,7 +19,7 @@ cxx_compiler_version:
 glib:
 - '2'
 gstreamer:
-- '1.26'
+- '1.28'
 icu:
 - '79'
 krb5:
