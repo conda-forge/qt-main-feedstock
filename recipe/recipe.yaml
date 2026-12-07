@@ -246,6 +246,40 @@ tests:
         - test/
         - xcodebuild
         - xcrun
+  # Downstream use through CMake, and no build-time sysroot left in the qmake/CMake metadata
+  - script:
+      - if: linux
+        then: |
+          if grep -El '[^;[:space:]"$()]+/sysroot' "$PREFIX/mkspecs/qmodule.pri" "$PREFIX"/lib/*.prl "$PREFIX"/lib/cmake/Qt5*/*.cmake; then
+            echo "build-time sysroot path left in the files above"
+            exit 1
+          fi
+      - if: unix
+        then:
+          - cmake -G Ninja -S test/cmake -B build-cmake
+          - cmake --build build-cmake
+          - ctest --test-dir build-cmake --output-on-failure
+        else:
+          - cmake -G Ninja -DCMAKE_PREFIX_PATH="%LIBRARY_PREFIX%" -S test/cmake -B build-cmake
+          - cmake --build build-cmake
+          - ctest --test-dir build-cmake --output-on-failure
+    requirements:
+      run:
+        - ${{ compiler('cxx') }}
+        - ${{ stdlib('c') }}
+        - cmake >=3.16
+        - ninja
+        - if: linux
+          then:
+            - libgl-devel
+            - libegl-devel
+        - if: osx
+          then:
+            - libcxx-devel ${{ cxx_compiler_version }}.*
+    files:
+      recipe:
+        - test/main.cpp
+        - test/cmake/
 
 about:
   homepage: https://qt.io
