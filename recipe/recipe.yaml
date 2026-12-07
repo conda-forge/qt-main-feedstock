@@ -1,0 +1,274 @@
+context:
+  version: "5.15.15"
+  maj_min: ${{ (version | split('.'))[:2] | join('.') }}
+
+package:
+  name: qt-main
+  version: ${{ version }}
+
+source:
+  - url: https://download.qt.io/archive/qt/${{ maj_min }}/${{ version }}/single/qt-everywhere-opensource-src-${{ version }}.tar.xz
+    sha256: b423c30fe3ace7402e5301afbb464febfb3da33d6282a37a665be1e51502335e
+    patches:
+      # qtbase
+      - patches/0001-qtbase-osx-allow-any-xcrun-in-PATH.patch
+      - patches/0002-qtbase-use-better-clang-optimize-size.patch
+      - patches/0003-qtbase-never-enable-new-dtags.patch
+      - patches/0004-qtbase-fix-harcoded-sysroot-paths.patch
+      - patches/0005-qtbase-fix-internal-mimetypes-db-on-windows.patch
+
+      # Build the Qt host tools (qmake, moc, ...) of the osx-arm64 package for both
+      # arm64 and x86_64, so that downstream feedstocks cross-compiling for osx-arm64
+      # on osx-64 can run them. The x86_64 slice links against the SDK libc++.
+      - if: osx and arm64
+        then:
+          - patches/0006-Add-arm64-support-for-host-tools.patch
+          - patches/0007-Enable-arm64-x86_64-support-for-qttools.patch
+          - patches/0008-Make-qml-host-tools-to-be-arm64-compatible.patch
+          - patches/0009-Make-repc-arm64-compatible.patch
+          - patches/0011-Enable-arm64-support-for-qscxmlc.patch
+
+      # Patch for c++11 compatibility
+      - patches/0012-include-utility-in-mbgl-util-unique_any.patch
+
+      # Patch for openssl 3 compatibility, picked up from kde's patchset
+      - patches/0013-upstream-fixes-to-support-OpenSSL-3.0.patch
+
+      # This helps compatibility between qt and CXX17
+      # https://github.com/conda-forge/qt-main-feedstock/pull/136
+      # https://github.com/conda-forge/libcxx-feedstock/issues/114#issuecomment-1490672500
+      - patches/0014-remove-usage-of-unary-operator.patch
+
+      # https://github.com/xkbcommon/libxkbcommon/blob/6073565903488cb5b9a8d37fdc4a7c2f9d7ad04d/NEWS#L11
+      # https://gitlab.freedesktop.org/xorg/proto/xorgproto/-/merge_requests/70
+      - patches/0015-remove-deleted-xkb-keys.patch
+
+      # https://github.com/Homebrew/homebrew-core/pull/145729
+      - patches/0016-qmake-xcode15.patch
+
+      # https://bugreports.qt.io/browse/QTBUG-121183
+      # https://codereview.qt-project.org/c/qt/qtbase/+/532555
+      - patches/0017-Backport-fixes-for-compatibility-with-mysql-8.3.patch
+      - patches/0018-Avoid-usage-of-mysql_ssl_set.patch
+
+      # https://github.com/conda-forge/qt-main-feedstock/pull/282#issuecomment-2349349013
+      # icu 75 requires C++17, so enable it also in the dummy compilation of a icu snippet that qmake does for configuration
+      - patches/0019-use-cxx17-for-icu-config-tests.patch
+      # similarly, mapbox-gl-native uses icu, so we need to make sure that it compiles with C++17
+      - patches/0020-compile-mapbox-gl-native-with-cxx17-for-icu75-compat.patch
+      # mapbox-gl-native uses a old vendored boost, make sure that we used an up-to-date boost instead
+      - patches/0021-unvendor-boost-from-mapbox-gl-native.patch
+      # Taken from debian for gcc 13 compatibility
+      # https://github.com/conda-forge/qt-main-feedstock/pull/289#issuecomment-2354739087
+      - patches/0022-gcc_13.patch
+      # Patch from OpenMandriva also used by archlinux
+      - patches/0023-work-around-pyside2-llvm16.patch
+      # fix https://bugreports.qt.io/browse/QTBUG-123554 can be removed in 5.15.18
+      - patches/fix-touch-input-crash.diff
+      # Fix compilation with clang 18, see https://bugs.gentoo.org/936486
+      - patches/0024-fix-mapbox-gl-native-with-clang-18.patch
+      # Enable downstream builds on MacOS Tahoe
+      - patches/0025-support-macos-tahoe.patch
+
+  - if: win
+    then:
+      url: https://download.qt.io/development_releases/prebuilt/llvmpipe/windows/opengl32sw-64-mesa_12_0_rc2.7z
+      sha256: 2a0d2f92c60e0962ef5f6039d3793424c6f39e49ba27ac04a5b21ca4ae012e15
+      target_directory: opengl32sw
+
+build:
+  number: 12
+  dynamic_linking:
+    missing_dso_allowlist:
+      - if: osx
+        then:
+          - /usr/lib/libbsm.0.dylib
+          - /usr/lib/libcups.2.dylib
+          - /usr/lib/libresolv.9.dylib
+          - /usr/lib/libsandbox.1.dylib
+          - /System/Library/Frameworks/CoreLocation.framework/**
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - ${{ compiler('cxx') }}
+    - ninja
+    - perl 5.*
+    - if: unix
+      then:
+        # For fontconfig + freetype
+        - pkgconf
+        - make
+    - if: linux
+      then:
+        - ruby >=2.5
+        - bison
+        - flex
+        - gperf
+    - if: win
+      then:
+        - m2-gperf
+        - m2-bison
+        - m2-flex
+        - m2-patch
+        - jom
+        - curl
+    - if: not osx
+      then:
+        # Add openssl to build requirements so that it gets
+        # pinned correctly during the 1 -> 3 migration
+        - openssl
+  host:
+    - glib
+    - gst-plugins-base ${{ gstreamer }}.*
+    - gstreamer
+    - icu
+    - libjpeg-turbo
+    - libpng
+    - libsqlite
+    # We are deciding not to depend on mysql-devel
+    # to keep this package obviously LGPL licensed
+    # as opposed to "maybe GPL"
+    # https://github.com/conda-forge/qt-main-feedstock/issues/335
+    - zlib
+    # For QDoc
+    # http://doc.qt.io/Qt-5/qdoc-guide-clang.html
+    # Only libclang is needed, but needs the full package for detection.
+    - llvm
+    - clangdev >=9
+    - zstd
+    - krb5
+    # qtlocation requires mapbox-gl-native that uses libbost-headers
+    - libboost-headers
+    - if: osx
+      then:
+        # Ensure that build and host have the same clang version on osx
+        - libclang ${{ cxx_compiler_version }}.*
+        - libclang-cpp ${{ cxx_compiler_version }}.*
+      else:
+        - libclang
+        - libclang-cpp
+    - if: unix
+      then:
+        - nspr
+        - nss
+    - if: not win
+      then:
+        - postgresql
+    - if: not osx
+      then:
+        - openssl
+    - if: linux
+      then:
+        - libgl-devel
+        - libegl-devel
+        - libdrm
+        # For pkg-config gl, fontconfig + freetype
+        - pthread-stubs
+        - dbus
+        - fontconfig
+        - freetype
+        - pulseaudio-client
+        - libxml2-devel
+        - libxkbcommon
+        - expat
+        - libevent
+        - libxcb
+        - libcups
+        - alsa-lib
+        - harfbuzz
+        # The xcb-util packages are necessary to build the Qt xcb plugin.
+        # It was decided to not use CDTs for qt to resolve issues
+        # that may exhibit as segfault due to missing libraries
+        # in some lighter weight linux installations
+        # https://github.com/conda-forge/qt-main-feedstock/issues/32
+        - xcb-util
+        - xcb-util-wm
+        - xcb-util-keysyms
+        - xcb-util-image
+        - xcb-util-renderutil
+        - xorg-libx11
+        - xorg-libxext
+        - xorg-libxdamage
+        - xorg-libsm
+        - xorg-libice
+        # https://github.com/conda-forge/staged-recipes/pull/22084
+        - xorg-libxxf86vm
+        - xorg-xorgproto
+  run:
+    - if: unix
+      then:
+        - ${{ pin_compatible('nss') }}
+        - ${{ pin_compatible('nspr') }}
+    - if: linux
+      then:
+        - libxcb
+        # Adding the following xcb-util run requirements resolves issue
+        # that may exhibit as segfault due to missing libraries
+        # in some lighter weight linux installations
+        # https://github.com/conda-forge/qt-main-feedstock/issues/32
+        - xcb-util-wm
+        - xcb-util-keysyms
+        - xcb-util-image
+        - xcb-util-renderutil
+  run_constraints:
+    - qt ==${{ version }}
+  run_exports:
+    - ${{ pin_subpackage('qt-main', upper_bound='x.x') }}
+
+tests:
+  - script:
+      - if: unix
+        then: bash run_test.sh
+        else: call run_test.bat
+    requirements:
+      run:
+        - ${{ compiler('cxx') }}
+        - if: unix
+          then: make
+        - if: linux
+          then:
+            - libgl-devel
+            - libegl-devel
+            - xcb-util
+            - xorg-libxdamage
+            # https://github.com/conda-forge/staged-recipes/pull/22084
+            - xorg-libxxf86vm
+        - if: osx
+          then:
+            # llvm<16 require we manually add libcxx-devel on osx,
+            # see https://github.com/conda-forge/qt-main-feedstock/pull/288#issuecomment-2351649435
+            - libcxx-devel
+    files:
+      recipe:
+        - run_test.sh
+        - run_test.bat
+        - test/
+        - xcodebuild
+        - xcrun
+
+about:
+  homepage: https://qt.io
+  license: LGPL-3.0-only
+  license_file: LICENSE.LGPLv3
+  summary: 'Qt is a cross-platform application and UI framework.'
+  description: |
+    Qt helps you create connected devices, UIs & applications that run
+    anywhere on any device, on any operating system at any time.
+  documentation: https://doc.qt.io/
+  repository: https://github.com/qt
+
+extra:
+  recipe-maintainers:
+    - andfoy
+    - ccordoba12
+    - gillins
+    - mingwandroid
+    - msarahan
+    - ocefpaf
+    - stuarteberg
+    - Tobias-Fischer
+    - matthiasdiener
+    - jschueller
+    - traversaro

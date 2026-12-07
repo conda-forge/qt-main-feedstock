@@ -280,6 +280,16 @@ if [[ ${HOST} =~ .*darwin.* ]]; then
   popd
 fi
 
+if [[ ${HOST} =~ .*linux.* ]]; then
+  # Do not leak the build-time sysroot into the qmake and CMake metadata
+  # (formerly the `replacements` in conda_build_config.yaml).
+  { find "${PREFIX}/mkspecs" -name "*.pri" -type f -print0
+    find "${PREFIX}/lib" -maxdepth 1 -name "*.prl" -type f -print0; } \
+    | xargs -0 -r perl -pi -e 's@(?<![^\s;"])((?:-L|-I)?"?(?:-L|-I)?)[^;\s"]+/sysroot@${1}\$(CONDA_BUILD_SYSROOT)@g'
+  find "${PREFIX}"/lib/cmake/Qt5* -name "*.cmake" -type f -print0 \
+    | xargs -0 -r perl -pi -e 's@[^;\s"]+/sysroot@\$ENV{CONDA_BUILD_SYSROOT}@g'
+fi
+
 LICENSE_DIR="$PREFIX/share/qt/3rd_party_licenses"
 for f in $(find * -iname "*LICENSE*" -or -iname "*COPYING*" -or -iname "*COPYRIGHT*" -or -iname "NOTICE"); do
   mkdir -p "$LICENSE_DIR/$(dirname $f)"
