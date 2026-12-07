@@ -77,8 +77,8 @@ if [[ $(uname) == "Linux" ]]; then
       SKIPS+=(-skip); SKIPS+=(qt3d)
     fi
 
-    if [ ${target_platform} == "linux-aarch64" ] || [ ${target_platform} == "linux-ppc64le" ]; then
-        # The -reduce-relations option doesn't seem to pass for aarch64 and ppc64le
+    if [ ${target_platform} == "linux-aarch64" ]; then
+        # The -reduce-relations option doesn't seem to pass for aarch64
         REDUCE_RELOCATIONS=
     else
         REDUCE_RELOCATIONS=-reduce-relocations
@@ -184,35 +184,6 @@ if [[ ${HOST} =~ .*darwin.* ]]; then
       EXTRA_FLAGS=""
     fi
 
-    if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
-      # GLib pulls arm64 python as part of its distribution, which cannot be executed on x86_64 CIs
-      CONDA_SUBDIR="osx-64" conda create -y --prefix "${SRC_DIR}/osx_64_python" python zstd -c conda-forge
-      export PATH="${SRC_DIR}/osx_64_python/bin":$PATH
-
-      # The CROSS_COMPILE option can be used if the x86_64 compiler is used. However, since the arm64
-      # cross compiler can also produce x86_64 binaries, there is no need for it. This is commented out
-      # in order to reference how it could be used.
-      # PLATFORM="$PLATFORM -device-option CROSS_COMPILE=${HOST}-"
-
-      # llvm-config from host env is tried by configure
-      # Move the build prefix one to host prefix
-      rm $PREFIX/bin/llvm-config
-      cp $BUILD_PREFIX/bin/llvm-config $PREFIX/bin/llvm-config
-      rm $BUILD_PREFIX/bin/llvm-config
-
-      # We need to merge both libc++ and libclang in order to compile QDoc to have both x86_64 and arm64
-      # compatibility
-      lipo -create $BUILD_PREFIX/lib/libc++.dylib $PREFIX/lib/libc++.dylib -output $PREFIX/lib/libc++.dylib
-      lipo -create $BUILD_PREFIX/lib/libclang.dylib $PREFIX/lib/libclang.dylib -output $PREFIX/lib/libclang.dylib
-    else
-      if [[ "${target_platform}" == "osx-arm64" ]]; then
-        # We need to merge both libc++ and libclang in order to compile QDoc to have both x86_64 and arm64
-        # compatibility
-        CONDA_SUBDIR="osx-64" conda create -y --prefix "${SRC_DIR}/osx_64_clang" libcxx clangdev clang -c conda-forge
-        lipo -create ${SRC_DIR}/osx_64_clang/lib/libc++.dylib $PREFIX/lib/libc++.dylib -output $PREFIX/lib/libc++.dylib
-        lipo -create ${SRC_DIR}/osx_64_clang/lib/libclang.dylib $PREFIX/lib/libclang.dylib -output $PREFIX/lib/libclang.dylib
-      fi
-    fi
     # On OSX, we use the native secure transport instead of openssl
     # https://forum.qt.io/topic/55853/openssl-and-mac-os-x/7
     # We explicitely disable the mysql plugin at conda-forge in 2025
@@ -292,7 +263,14 @@ pushd "${PREFIX}"/lib > /dev/null
 popd > /dev/null
 
 # Add qt.conf file to the package to make it fully relocatable
-cp "${RECIPE_DIR}"/qt.conf "${PREFIX}"/bin/
+# (the prefix is replaced at install time)
+cat << EOF > "${PREFIX}"/bin/qt.conf
+[Paths]
+Prefix = ${PREFIX}
+Binaries = ${PREFIX}/bin
+Libraries = ${PREFIX}/lib
+Headers = ${PREFIX}/include/qt
+EOF
 
 if [[ ${HOST} =~ .*darwin.* ]]; then
   pushd ${PREFIX}
@@ -309,6 +287,16 @@ if [[ ${HOST} =~ .*darwin.* ]]; then
   popd
 fi
 
+if [[ ${HOST} =~ .*linux.* ]]; then
+  # Do not leak the build-time sysroot into the qmake and CMake metadata
+  # (formerly the `replacements` in conda_build_config.yaml).
+  { find "${PREFIX}/mkspecs" -name "*.pri" -type f -print0
+    find "${PREFIX}/lib" -maxdepth 1 -name "*.prl" -type f -print0; } \
+    | xargs -0 -r perl -pi -e 's@(?<![^\s;"])((?:-L|-I)?"?(?:-L|-I)?)[^;\s"]+/sysroot@${1}\$(CONDA_BUILD_SYSROOT)@g'
+  find "${PREFIX}"/lib/cmake/Qt5* -name "*.cmake" -type f -print0 \
+    | xargs -0 -r perl -pi -e 's@[^;\s"]+/sysroot@\$ENV{CONDA_BUILD_SYSROOT}@g'
+fi
+
 LICENSE_DIR="$PREFIX/share/qt/3rd_party_licenses"
 for f in $(find * -iname "*LICENSE*" -or -iname "*COPYING*" -or -iname "*COPYRIGHT*" -or -iname "NOTICE"); do
   mkdir -p "$LICENSE_DIR/$(dirname $f)"
@@ -317,11 +305,3 @@ for f in $(find * -iname "*LICENSE*" -or -iname "*COPYING*" -or -iname "*COPYRIG
   rm -rf "$LICENSE_DIR/qtwebengine/src/3rdparty/chromium/tools/checklicenses"
   rm -rf "$LICENSE_DIR/qtwebengine/src/3rdparty/chromium/third_party/skia/tools/copyright"
 done
-
-if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
-  # For some reason conda-build tries to pick the prefix Python, which is
-  # for native arm64 and not for x86_64, cross-python seems to disable the
-  # mkspecs installation and it constrains the recipe, since python would be
-  # needed during runtime.
-  rm -rf $PREFIX/bin/python
-fi

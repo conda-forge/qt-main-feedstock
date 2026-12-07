@@ -32,7 +32,7 @@ index 8f84cd88f2..7509e6f8c3 100644
 -EXTRA_CXXFLAGS = $(CARBON_CFLAGS)
 -EXTRA_LFLAGS = $(COCOA_LFLAGS) $(CARBON_LFLAGS)
 +EXTRA_CXXFLAGS = $(CARBON_CFLAGS) -arch x86_64 -arch arm64
-+EXTRA_LFLAGS = $(COCOA_LFLAGS) $(CARBON_LFLAGS) -arch x86_64 -arch arm64
++EXTRA_LFLAGS = $(COCOA_LFLAGS) $(CARBON_LFLAGS) -arch x86_64 -arch arm64 -Xarch_x86_64 -L$(CONDA_BUILD_SYSROOT)/usr/lib
  
  QTOBJS2 = \
      qsettings_mac.o \
@@ -45,7 +45,7 @@ index bfa42b88d3..efa277f8c0 100644
  }
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  # platform/compiler specific definitions
  uikit|qnx|winrt: DEFINES += PCRE2_DISABLE_JIT
@@ -59,7 +59,7 @@ index 744750fbbe..eabdd32b90 100644
  QT =
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  load(qt_module)
 diff --git a/qtbase/src/tools/androiddeployqt/androiddeployqt.pro b/qtbase/src/tools/androiddeployqt/androiddeployqt.pro
@@ -72,7 +72,7 @@ index 2d0f5b41d1..150eb70bf5 100644
  windows: QMAKE_CXXFLAGS += -U__STRICT_ANSI__
 -
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
  DEFINES += QT_NO_CAST_FROM_ASCII QT_NO_CAST_TO_ASCII
  DEFINES += QT_NO_FOREACH
  
@@ -86,7 +86,7 @@ index 641d3e0003..602935844d 100644
  windows: QMAKE_CXXFLAGS += -U__STRICT_ANSI__
 -
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
  DEFINES += QT_NO_CAST_FROM_ASCII QT_NO_CAST_TO_ASCII
  DEFINES += QT_NO_FOREACH
  
@@ -99,7 +99,7 @@ index c3ed27d979..39024785ee 100644
  
  QMAKE_CXXFLAGS += $$QT_HOST_CFLAGS_DBUS
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
  
  SOURCES = \
      ../../dbus/qdbusintrospection.cpp \
@@ -113,7 +113,7 @@ index 24862a07db..fab5db6da7 100644
  
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +EXPORT_VALID_ARCHS = x86_64 arm64
 +
  MODULE_INCNAME = QtCore QtXml
@@ -128,7 +128,7 @@ index c092bbb1b1..1886920e43 100644
  HEADERS += qdatetime_p.h
  SOURCES += main.cpp
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
  
  QMAKE_TARGET_DESCRIPTION = "Qt Meta Object Compiler"
  load(qt_tool)
@@ -141,7 +141,7 @@ index d0e8cfdf24..06d3eb58d0 100644
  DEFINES += QT_NO_CAST_FROM_ASCII QT_NO_FOREACH
  QMAKE_CXXFLAGS += $$QT_HOST_CFLAGS_DBUS
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
  
  include(../moc/moc.pri)
  
@@ -155,7 +155,7 @@ index 8468d2ab44..c7c0b8cb1e 100644
  QMAKE_CXXFLAGS += $$QT_HOST_CFLAGS_DBUS
 -
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
  SOURCES = qdbusxml2cpp.cpp
  
  QMAKE_TARGET_DESCRIPTION = "Qt D-Bus XML to C++ Compiler"
@@ -168,7 +168,7 @@ index 5cfeade1ee..6daf09daa2 100644
      QT_NO_FOREACH
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  QMAKE_TARGET_DESCRIPTION = "Qt Look Ahead LR Parser Generator"
  load(qt_tool)
@@ -182,7 +182,7 @@ index 0428fdfe08..4e502a294f 100644
  SOURCES += qvkgen.cpp
 -
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
  QMAKE_TARGET_DESCRIPTION = "Qt Vulkan Header Generator"
  load(qt_tool)
 diff --git a/qtbase/src/tools/rcc/rcc.pro b/qtbase/src/tools/rcc/rcc.pro
@@ -194,7 +194,7 @@ index ae55b5d8af..bc554117c5 100644
  include(rcc.pri)
  SOURCES += main.cpp
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
  
  QMAKE_TARGET_DESCRIPTION = "Qt Resource Compiler"
  load(qt_tool)
@@ -207,7 +207,7 @@ index 20f0bb2914..4730976e2f 100644
      qtheaders.h
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
  load(qt_tool)
 diff --git a/qtbase/src/tools/uic/uic.pro b/qtbase/src/tools/uic/uic.pro
 index 1bf8ef8ad3..9e7a60c1f8 100644
@@ -218,7 +218,7 @@ index 1bf8ef8ad3..9e7a60c1f8 100644
             uic.cpp
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
  QMAKE_TARGET_DESCRIPTION = "Qt User Interface Compiler"
  load(qt_tool)
 -- 

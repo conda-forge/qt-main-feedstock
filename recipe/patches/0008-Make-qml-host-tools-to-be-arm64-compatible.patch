@@ -23,7 +23,7 @@ index bea3c864cd..af6e8cc828 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  # 2415: variable "xx" of static storage duration was declared but never referenced
  # unused variable 'xx' [-Werror,-Wunused-const-variable]
@@ -38,7 +38,7 @@ index dff8f00ca3..fd3d103fea 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  QMAKE_TARGET_DESCRIPTION = QML Types Registrar
  
@@ -53,7 +53,7 @@ index ec65cdb5e6..61436394e6 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  include(../shared/shared.pri)
  
@@ -68,7 +68,7 @@ index c8e74a4b55..e99c0effbc 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  HEADERS += \
      commentastvisitor.h \
@@ -83,7 +83,7 @@ index 33089a5c48..41a564cd59 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  equals(QMAKE_HOST.os, Windows): CMAKE_BIN_SUFFIX = ".exe"
  cmake_config_file.input = $$PWD/Qt5QmlImportScannerConfig.cmake.in
@@ -98,7 +98,7 @@ index 4b7ca947cf..9db0db931a 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  SOURCES += main.cpp \
      componentversion.cpp \
@@ -113,7 +113,7 @@ index 32d9e3343b..5779928c1f 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  load(qt_tool)
 -- 
