@@ -39,7 +39,7 @@ krb5:
 libboost_headers:
 - '1.88'
 libevent:
-- 2.1.12
+- 2.1.13
 libjpeg_turbo:
 - '3'
 libpng:
