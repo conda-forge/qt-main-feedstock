@@ -17,7 +17,7 @@ index 1b47e5a728..5459f88692 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  CONFIG += qlalr
  QLALRSOURCES += $$QTRO_SOURCE_TREE/src/repparser/parser.g

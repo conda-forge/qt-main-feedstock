@@ -17,7 +17,7 @@ index 7620d3d2ba..fd0f87be90 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  SOURCES += \
      main.cpp
