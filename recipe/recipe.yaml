@@ -237,9 +237,8 @@ tests:
             - xorg-libxxf86vm
         - if: osx
           then:
-            # llvm<16 require we manually add libcxx-devel on osx,
-            # see https://github.com/conda-forge/qt-main-feedstock/pull/288#issuecomment-2351649435
-            - libcxx-devel
+            # match the libc++ headers to the pinned clang, otherwise newer headers get picked
+            - libcxx-devel ${{ cxx_compiler_version }}.*
     files:
       recipe:
         - run_test.sh
