@@ -263,7 +263,14 @@ pushd "${PREFIX}"/lib > /dev/null
 popd > /dev/null
 
 # Add qt.conf file to the package to make it fully relocatable
-cp "${RECIPE_DIR}"/qt.conf "${PREFIX}"/bin/
+# (the prefix is replaced at install time)
+cat << EOF > "${PREFIX}"/bin/qt.conf
+[Paths]
+Prefix = ${PREFIX}
+Binaries = ${PREFIX}/bin
+Libraries = ${PREFIX}/lib
+Headers = ${PREFIX}/include/qt
+EOF
 
 if [[ ${HOST} =~ .*darwin.* ]]; then
   pushd ${PREFIX}
