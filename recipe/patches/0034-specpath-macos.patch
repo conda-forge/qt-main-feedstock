@@ -6,7 +6,7 @@ index fbadad594e7..0ea6f14c576 100644
          return d->cachedApplicationFilePath;
  
      QString absPath = qAppFileName();
-+#if 0
++#ifndef Q_OS_MACOS
      if (Q_LIKELY(!absPath.isEmpty())) {   // Darwin, FreeBSD, Linux, Windows
          // the OS has canonicalized for us
          return d->cachedApplicationFilePath = std::move(absPath);

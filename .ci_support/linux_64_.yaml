@@ -36,6 +36,8 @@ icu:
 - '79'
 krb5:
 - '1.22'
+libcups:
+- '2'
 libjpeg_turbo:
 - '3'
 libpng:
