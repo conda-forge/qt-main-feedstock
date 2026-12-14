@@ -13,7 +13,10 @@ export PATH=${PWD}:${PATH}
 if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
     # See build.sh: the target libstdc++.so.6 lives in ${BUILD_PREFIX}/${HOST}/lib
     # since the 2026 sysroot rework; make it visible to qemu-emulated binaries.
-    export LD_LIBRARY_PATH="${BUILD_PREFIX}/${HOST}/lib:${CONDA_BUILD_SYSROOT}/usr/lib64:${CONDA_BUILD_SYSROOT}/lib:${PREFIX}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+    # Keep the build env sysroot lib dirs out of LD_LIBRARY_PATH: the qemu
+    # guest loader (from the newer QEMU_LD_PREFIX sysroot) must not load the
+    # older pinned sysroot libc.so.6.
+    export LD_LIBRARY_PATH="${BUILD_PREFIX}/${HOST}/lib:${PREFIX}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 fi
 
 # To learn about qmake flags, read

@@ -86,11 +86,15 @@ if [[ $(uname) == "Linux" ]]; then
 
     if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
         # Cross-built tools (qmake, moc, ...) run under qemu-user with
-        # QEMU_LD_PREFIX pointing at the sysroot. Since the 2026 sysroot rework,
+        # QEMU_LD_PREFIX pointing at the CI sysroot env (glibc 2.39), while the
+        # build env sysroot is pinned to 2.17. Since the 2026 sysroot rework,
         # the target libstdc++.so.6 is no longer in the sysroot but in
         # ${BUILD_PREFIX}/${HOST}/lib, so point the guest loader at it or qmake
         # fails with "error while loading shared libraries: libstdc++.so.6".
-        export LD_LIBRARY_PATH="${BUILD_PREFIX}/${HOST}/lib:${CONDA_BUILD_SYSROOT}/usr/lib64:${CONDA_BUILD_SYSROOT}/lib:${PREFIX}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+        # Do NOT add ${CONDA_BUILD_SYSROOT}/lib* here: the guest ld.so (2.39)
+        # would pick up the 2.17 libc.so.6 from there and abort with
+        # "_dl_call_libc_early_init: Assertion `sym != NULL' failed".
+        export LD_LIBRARY_PATH="${BUILD_PREFIX}/${HOST}/lib:${PREFIX}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
     fi
 
     # ${BUILD_PREFIX}/${HOST}/sysroot/usr/lib64 is because our compilers don't look in sysroot/usr/lib64
