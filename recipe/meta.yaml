@@ -143,6 +143,7 @@ requirements:
     # - mysql-devel                       # [not win]
     - postgresql                         # [not win]
     - zlib
+    - libstdcxx-ng                       # [linux]
     - libxcb                             # [linux]
     - openssl                            # [not osx]
     # For QDoc
