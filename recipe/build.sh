@@ -1,4 +1,4 @@
-set -exou
+set -exou pipefail
 
 # Compile
 # -------
@@ -58,7 +58,6 @@ if [[ $(uname) == "Linux" ]]; then
     export LD=${GXX}
     export CC=${GCC}
     export CXX=${GXX}
-    export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:/usr/lib64/pkgconfig/"
     chmod +x g++ gcc gcc-ar
     export PATH=${PWD}:${PATH}
 
@@ -304,8 +303,9 @@ pushd "${PREFIX}"/lib > /dev/null
     find . -name "*.a" -and -not -name "libQt*" -exec rm -f {} \;
 popd > /dev/null
 
-# Add qt.conf file to the package to make it fully relocatable
-cp "${RECIPE_DIR}"/qt.conf "${PREFIX}"/bin/
+# Add qt.conf file to the package to make it fully relocatable.
+sed "s|/opt/anaconda1anaconda2anaconda3|${PREFIX}|g" \
+    "${RECIPE_DIR}"/qt.conf > "${PREFIX}"/bin/qt.conf
 
 if [[ ${HOST} =~ .*darwin.* ]]; then
   pushd ${PREFIX}
