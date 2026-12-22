@@ -8,7 +8,7 @@
 # -*- mode: jinja-shell -*-
 
 set -xeuo pipefail
-export FEEDSTOCK_ROOT="${FEEDSTOCK_ROOT:-/home/conda/feedstock_root}"
+export FEEDSTOCK_ROOT="${FEEDSTOCK_ROOT:-/opt/conda-bld/feedstock_root}"
 # ensure absolute path
 FEEDSTOCK_ROOT=$(cd "${FEEDSTOCK_ROOT}"; pwd)
 source ${FEEDSTOCK_ROOT}/.scripts/logging_utils.sh
@@ -20,7 +20,7 @@ source ${FEEDSTOCK_ROOT}/.scripts/logging_utils.sh
 
 MINIFORGE_HOME=/opt/conda
 export PYTHONUNBUFFERED=1
-export RECIPE_ROOT="${RECIPE_ROOT:-/home/conda/recipe_root}"
+export RECIPE_ROOT="${RECIPE_ROOT:-/opt/conda-bld/recipe_root}"
 # ensure absolute path
 RECIPE_ROOT=$(cd "${RECIPE_ROOT}"; pwd)
 export CI_SUPPORT="${FEEDSTOCK_ROOT}/.ci_support"
@@ -51,7 +51,7 @@ mv "${MINIFORGE_HOME}"/conda-meta/history "${MINIFORGE_HOME}"/conda-meta/history
 echo > "${MINIFORGE_HOME}"/conda-meta/history
 "${MICROMAMBA_EXE}" install --yes --root-prefix "${MAMBA_ROOT_PREFIX}" --prefix "${MINIFORGE_HOME}" \
     --override-channels --channel conda-forge --strict-channel-priority \
-    pip  python=3.14 conda-build conda-forge-ci-setup=4 "conda-build>=26.3"
+    pip  python=3.14 rattler-build conda-forge-ci-setup=4 "conda-build>=26.3"
 
 ( endgroup "Provisioning base env with micromamba" ) 2> /dev/null
 
@@ -71,7 +71,7 @@ source run_conda_forge_build_setup
 
 
 if [[ "${HOST_PLATFORM}" != "${BUILD_PLATFORM}" ]] && [[ "${HOST_PLATFORM}" != linux-* ]] && [[ "${BUILD_WITH_CONDA_DEBUG:-0}" != 1 ]]; then
-    EXTRA_CB_OPTIONS="${EXTRA_CB_OPTIONS:-} --no-test"
+    EXTRA_CB_OPTIONS="${EXTRA_CB_OPTIONS:-} --test skip"
 fi
 
 
@@ -89,15 +89,17 @@ if [[ "${BUILD_WITH_CONDA_DEBUG:-0}" == 1 ]]; then
     #   - --output-id vs. --output-name
     #   - --clobber-file vs. none
     #   - none vs. --target-platform
-    CONDA_SUBDIR="${BUILD_PLATFORM}" conda debug \
-        "${RECIPE_ROOT}" \
+    export CONDA_BLD_PATH="${CONDA_BLD_PATH:-${FEEDSTOCK_ROOT}/build_artifacts}"
+    rattler-build debug setup \
+        --recipe "${RECIPE_ROOT}" \
         -m "${CONFIG_FILE}" \
         ${EXTRA_CB_OPTIONS:-} \
-        ${BUILD_OUTPUT_ID:+--output-id "${BUILD_OUTPUT_ID}"} \
-        --clobber-file "${CI_SUPPORT}/clobber_${CONFIG}.yaml"
+        ${BUILD_OUTPUT_ID:+--output-name "${BUILD_OUTPUT_ID}"} \
+        --build-platform "${BUILD_PLATFORM}" \
+        --target-platform "${HOST_PLATFORM}"
 
-    # Drop into an interactive shell
-    /bin/bash
+    rattler-build debug shell
+    exit 0
 fi
 
 # Build the recipe
@@ -109,14 +111,18 @@ echo Building recipe
 #   - --clobber-file vs. none
 #   - none vs. --target-platform
 #   - --extra-meta a=b c=d vs. --extra-meta a=b --extra-meta c=d
+#   - channel_priority picked up via cf-ci-setup vs. --channel-priority
 
-CONDA_SUBDIR="${BUILD_PLATFORM}" conda-build \
-    "${RECIPE_ROOT}" \
+rattler-build build \
+    --recipe "${RECIPE_ROOT}" \
     -m "${CONFIG_FILE}" \
     ${EXTRA_CB_OPTIONS:-} \
-    --suppress-variables \
-    --clobber-file "${CI_SUPPORT}/clobber_${CONFIG}.yaml" \
-    --extra-meta flow_run_id="${flow_run_id:-}" remote_url="${remote_url:-}" sha="${sha:-}"
+    --build-platform "${BUILD_PLATFORM}" \
+    --target-platform "${HOST_PLATFORM}" \
+    --extra-meta flow_run_id="${flow_run_id:-}" \
+    --extra-meta remote_url="${remote_url:-}" \
+    --channel-priority strict \
+    --extra-meta sha="${sha:-}"
 
 ( startgroup "Inspecting artifacts" ) 2> /dev/null
 

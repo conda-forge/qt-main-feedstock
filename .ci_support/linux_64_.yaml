@@ -39,7 +39,7 @@ krb5:
 libboost_headers:
 - '1.88'
 libcups:
-- '2'
+- '2.4'
 libevent:
 - 2.1.13
 libjpeg_turbo:
@@ -62,8 +62,6 @@ postgresql:
 - '19'
 pulseaudio_client:
 - '17.0'
-qt:
-- '5.15'
 target_platform:
 - linux-64
 zip_keys:
