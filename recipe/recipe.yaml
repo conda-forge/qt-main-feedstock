@@ -70,7 +70,7 @@ source:
       target_directory: opengl32sw
 
 build:
-  number: 11
+  number: 12
   prefix_detection:
     ignore_binary_files: false
   # These replacements avoid leakage of build time CONDA_BUILD_SYSROOT
