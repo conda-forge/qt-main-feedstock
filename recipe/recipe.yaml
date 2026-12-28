@@ -1,5 +1,5 @@
 context:
-  version: "5.15.15"
+  version: "5.15.19"
   maj_min: ${{ (version | split('.'))[:2] | join('.') }}
 
 package:
@@ -8,7 +8,7 @@ package:
 
 source:
   - url: https://download.qt.io/archive/qt/${{ maj_min }}/${{ version }}/single/qt-everywhere-opensource-src-${{ version }}.tar.xz
-    sha256: b423c30fe3ace7402e5301afbb464febfb3da33d6282a37a665be1e51502335e
+    sha256: 173c2326dae138bbb0d98921e9d911e55c00163d93a6db29f294b5e19ff306ae
     patches:
       # qtbase
       - patches/0001-qtbase-osx-allow-any-xcrun-in-PATH.patch
@@ -77,7 +77,7 @@ source:
       target_directory: opengl32sw
 
 build:
-  number: 12
+  number: 0
   dynamic_linking:
     missing_dso_allowlist:
       - if: osx
