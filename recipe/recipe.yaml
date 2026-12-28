@@ -174,7 +174,7 @@ requirements:
         - xorg-libxxf86vm
         - xorg-xorgproto
     - glib
-    - gst-plugins-base  ==${{ gstreamer }}.*
+    - gst-plugins-base  ${{ gstreamer }}.*
     - gstreamer
     - icu
     - libjpeg-turbo
@@ -207,8 +207,8 @@ requirements:
     # version
     - if: osx
       then:
-        - libclang     ==${{ cxx_compiler_version }}.*
-        - libclang-cpp ==${{ cxx_compiler_version }}.*
+        - libclang     ${{ cxx_compiler_version }}.*
+        - libclang-cpp ${{ cxx_compiler_version }}.*
     - zstd
     - krb5
     # qtlocation requires mapbox-gl-native that uses libbost-headers
