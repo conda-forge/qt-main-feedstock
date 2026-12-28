@@ -103,7 +103,7 @@ requirements:
     # For fontconfig + freetype
     - if: unix
       then:
-        - pkg-config
+        - pkgconf
         - make
     - ninja
     - if: linux
@@ -151,7 +151,6 @@ requirements:
         - libxkbcommon
         - expat
         - libevent
-        - libstdcxx-ng
         - libxcb
         - libcups
         - alsa-lib
