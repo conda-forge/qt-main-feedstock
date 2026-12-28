@@ -17,5 +17,9 @@ provider:
 test: native_and_emulated
 workflow_settings:
   free_disk_space: quick
-  build_workspace_dir: C:\bld\
-  tools_install_dir: C:\Miniforge
+  build_workspace_dir:
+  - os: win
+    value: 'C:\bld\'
+  tools_install_dir:
+  - os: win
+    value: 'C:\Miniforge'
