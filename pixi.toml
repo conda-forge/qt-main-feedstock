@@ -5,7 +5,7 @@
 
 [workspace]
 name = "qt-main-feedstock"
-version = "2026.12.2"  # conda-smithy version used to generate this file
+version = "2026.12.22"  # conda-smithy version used to generate this file
 description = "Pixi configuration for conda-forge/qt-main-feedstock"
 authors = ["@conda-forge/qt-main"]
 channels = ["conda-forge"]
@@ -56,6 +56,15 @@ description = "Debug qt-main-feedstock with variant linux_aarch64_ directly (wit
 [feature.build.tasks."inspect-linux_aarch64_"]
 cmd = "inspect_artifacts --recipe-dir recipe -m .ci_support/linux_aarch64_.yaml"
 description = "List contents of qt-main-feedstock packages built for variant linux_aarch64_"
+[feature.build.tasks."build-linux_ppc64le_"]
+cmd = "rattler-build build --recipe recipe -m .ci_support/linux_ppc64le_.yaml --target-platform linux-ppc64le"
+description = "Build qt-main-feedstock with variant linux_ppc64le_ directly (without setup scripts)"
+[feature.build.tasks."debug-linux_ppc64le_"]
+cmd = "rattler-build debug setup --recipe recipe -m .ci_support/linux_ppc64le_.yaml --target-platform linux-ppc64le"
+description = "Debug qt-main-feedstock with variant linux_ppc64le_ directly (without setup scripts)"
+[feature.build.tasks."inspect-linux_ppc64le_"]
+cmd = "inspect_artifacts --recipe-dir recipe -m .ci_support/linux_ppc64le_.yaml"
+description = "List contents of qt-main-feedstock packages built for variant linux_ppc64le_"
 [feature.build.tasks."build-osx_64_"]
 cmd = "rattler-build build --recipe recipe -m .ci_support/osx_64_.yaml --target-platform osx-64"
 description = "Build qt-main-feedstock with variant osx_64_ directly (without setup scripts)"
