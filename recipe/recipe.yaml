@@ -266,7 +266,8 @@ tests:
         - if: unix
           then: make
         - if: osx
-          then: libcxx-devel
+          then:
+            - libcxx-devel ${{ cxx_compiler_version }}.*
 
 about:
   license: LGPL-3.0-only
