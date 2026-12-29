@@ -10,9 +10,8 @@ Subject: [PATCH 07/13] Enable arm64/x86_64 support for qttools
  qttools/src/linguist/lrelease/lrelease.pro                  | 4 ++++
  qttools/src/linguist/lupdate-pro/lupdate-pro.pro            | 4 ++++
  qttools/src/linguist/lupdate/lupdate.pro                    | 4 ++++
- qttools/src/qdoc/qdoc.pro                                   | 4 ++++
  qttools/src/qtattributionsscanner/qtattributionsscanner.pro | 4 ++++
- 8 files changed, 33 insertions(+)
+ 7 files changed, 29 insertions(+)
 
 diff --git a/qttools/src/linguist/lconvert/lconvert.pro b/qttools/src/linguist/lconvert/lconvert.pro
 index d1e49bc204..f0c56f545c 100644
@@ -24,7 +23,7 @@ index d1e49bc204..f0c56f545c 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  SOURCES += main.cpp
  
@@ -39,7 +38,7 @@ index a1bcace55d..2aa8b906da 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  include(../shared/proparser.pri)
  
@@ -55,7 +54,7 @@ index 76b896d755..6554d9125a 100644
 +
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  HEADERS += \
      ../shared/runqttool.h
@@ -70,7 +69,7 @@ index fb457ac05f..ee3dc75878 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  HEADERS += \
      ../shared/projectdescriptionreader.h \
@@ -85,7 +84,7 @@ index 49dac11c7f..25a4103755 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  INCLUDEPATH += ../shared
  
@@ -100,26 +99,11 @@ index e69703da23..fb3d5bb4a3 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  include(../shared/formats.pri)
  
  SOURCES += \
-diff --git a/qttools/src/qdoc/qdoc.pro b/qttools/src/qdoc/qdoc.pro
-index db4b25cf18..191aa465e3 100644
---- a/qttools/src/qdoc/qdoc.pro
-+++ b/qttools/src/qdoc/qdoc.pro
-@@ -30,6 +30,10 @@ win32-icc*|win32-msvc*:{
-     QMAKE_LFLAGS += /STACK:4194304
- }
- 
-+QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
-+QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
-+
- HEADERS += atom.h \
-            clangcodeparser.h \
-            codechunk.h \
 diff --git a/qttools/src/qtattributionsscanner/qtattributionsscanner.pro b/qttools/src/qtattributionsscanner/qtattributionsscanner.pro
 index d645a22a90..53be7ec279 100644
 --- a/qttools/src/qtattributionsscanner/qtattributionsscanner.pro
@@ -130,7 +114,7 @@ index d645a22a90..53be7ec279 100644
  
 +QMAKE_CXXFLAGS += -arch x86_64 -arch arm64
 +QMAKE_CFLAGS += -arch x86_64 -arch arm64
-+QMAKE_LFLAGS += -arch x86_64 -arch arm64
++QMAKE_LFLAGS += -arch x86_64 -arch arm64 -Xarch_x86_64 -L$$(CONDA_BUILD_SYSROOT)/usr/lib
 +
  QMAKE_TARGET_DESCRIPTION = "Qt Source Code Attribution Scanner"
  load(qt_tool)
