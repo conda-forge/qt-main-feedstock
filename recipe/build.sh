@@ -77,8 +77,9 @@ if [[ $(uname) == "Linux" ]]; then
       SKIPS+=(-skip); SKIPS+=(qt3d)
     fi
 
-    if [ ${target_platform} == "linux-aarch64" ]; then
-        # The -reduce-relations option doesn't seem to pass for aarch64
+    if [ ${target_platform} == "linux-aarch64" ] || [ ${target_platform} == "linux-ppc64le" ]; then
+        # The -reduce-relocations option doesn't seem to pass for aarch64 and ppc64le
+        # (Qt's reduce_relocations config test #errors out on PowerPC, QTBUG-36129)
         REDUCE_RELOCATIONS=
     else
         REDUCE_RELOCATIONS=-reduce-relocations
